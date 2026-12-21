@@ -68,7 +68,7 @@ From the repository root, run AsyncRUA on the LIBERO-Object basket task shown ab
 export WORK_DIR="$HOME/asyncrua-data"
 bash setup.sh model libero
 source "$WORK_DIR/envs/asyncrua/bin/activate"
-CUDA_VISIBLE_DEVICES=0 python demo.py --case basket
+python demo.py
 ```
 
 The demo prints the outcome, episode time and turn count. It saves the video to `outputs/demo/basket/AsyncRUA/basket.mp4`.
