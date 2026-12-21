@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="864" height="356" viewBox="0 0 864 356" role="img" aria-labelledby="title desc">
+  <title id="title">Mean episode time and success rate on LIBERO, LIBERO-Plus and LIBERO-PRO</title>
+  <desc id="desc">NVIDIA H100, 20,030 paired trials. Each pair shows the synchronous baseline first and AsyncRUA second. Bar heights encode mean time across all episodes. Success rates appear below each bar.</desc>
+  <style>
+    text { font: 600 19px -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; font-variant-numeric: tabular-nums; text-anchor: middle; fill: #152339 }
+    .paper { fill: #fff }
+    .axis { fill: #606c7f; font-size: 17px; font-weight: 400; text-anchor: end }
+    .label { text-anchor: start }
+    .key { font-size: 19px; text-anchor: start }
+    .bar-value { fill: white; font-size: 21px }
+    .bench { font-size: 21px; font-weight: 700 }
+    .gain { fill: #b24d0e; font-size: 21px; font-weight: 700 }
+    .sync { fill: #225fad }
+    .async { fill: #c35812 }
+    .arrow { stroke: #c35812; fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.3 }
+    .grid { stroke: #e4e9f0 }
+    .rule { stroke: #ccd5e1 }
+    @media (prefers-color-scheme: dark) {
+      .paper { fill: #0d1117 }
+      text { fill: #e6edf3 }
+      .axis { fill: #a6b4c6 }
+      text.sync { fill: #8ec1ff }
+      .gain, text.async { fill: #ffa96a }
+      .arrow { stroke: #f99a5a }
+      .grid { stroke: #252f3b }
+      .rule { stroke: #3a4858 }
+    }
+    @media (max-width: 620px) {
+      text { font-size: 26px; letter-spacing: -0.5px }
+      .axis { font-size: 23px }
+      .label, .key { font-size: 27px }
+      .bar-value, .bench, .gain { font-size: 29px }
+      .key, .key-swatch { transform: translate(-26px, 1px) }
+      .first { transform: translate(-60px, 1px) }
+      .success-label { font-size: 24px; transform: translateX(-8px) }
+    }
+  </style>
+  <rect class="paper" width="864" height="356" rx="10"/>
+  <text x="18" y="31" class="label">Mean episode time (s)</text>
+  <rect class="sync key-swatch first" x="563" y="16" width="17" height="17" rx="3"/>
+  <text x="589" y="31" class="key first">Baseline</text>
+  <rect class="async key-swatch" x="707" y="16" width="17" height="17" rx="3"/>
+  <text x="733" y="31" class="key">AsyncRUA</text>
+  <path class="grid" d="M18 48H846 M88 105H846 M88 155H846 M88 205H846"/>
+  <path class="rule" d="M88 255H846"/>
+  <text class="axis" x="72" y="111">15</text>
+  <text class="axis" x="72" y="161">10</text>
+  <text class="axis" x="72" y="211">5</text>
+  <text class="axis" x="72" y="261">0</text>
+  <text x="12" y="290" class="label success-label">Success</text>
+  <g transform="translate(214 0)">
+    <path class="sync" d="M-94 255V146.3q0 -6 6 -6h76q6 0 6 6V255Z"/>
+    <text class="bar-value" x="-50" y="169.3">11.47</text>
+    <text class="sync" x="-50" y="290">99.45%</text>
+    <path class="async" d="M6 255V181.8q0 -6 6 -6h76q6 0 6 6V255Z"/>
+    <text class="bar-value" x="50" y="204.8">7.92</text>
+    <text class="async" x="50" y="290">99.30%</text>
+    <path class="arrow" d="M-50 131.3C-10 125.3 32 132.3 50 166.8m-10 -4 10 4 1 -11"/>
+    <rect class="paper" x="-41" y="91.3" width="82" height="30"/>
+    <text class="gain" y="114.3">1.45×</text>
+    <text class="bench" y="331">LIBERO</text>
+  </g>
+  <g transform="translate(464 0)">
+    <path class="sync" d="M-94 255V131.9q0 -6 6 -6h76q6 0 6 6V255Z"/>
+    <text class="bar-value" x="-50" y="154.9">12.91</text>
+    <text class="sync" x="-50" y="290">90.15%</text>
+    <path class="async" d="M6 255V165.9q0 -6 6 -6h76q6 0 6 6V255Z"/>
+    <text class="bar-value" x="50" y="188.9">9.51</text>
+    <text class="async" x="50" y="290">90.50%</text>
+    <path class="arrow" d="M-50 116.9C-10 110.9 32 117.9 50 150.9m-10 -4 10 4 1 -11"/>
+    <rect class="paper" x="-41" y="76.9" width="82" height="30"/>
+    <text class="gain" y="99.9">1.36×</text>
+    <text class="bench" y="331">LIBERO-Plus</text>
+  </g>
+  <g transform="translate(714 0)">
+    <path class="sync" d="M-94 255V112.4q0 -6 6 -6h76q6 0 6 6V255Z"/>
+    <text class="bar-value" x="-50" y="135.4">14.86</text>
+    <text class="sync" x="-50" y="290">77.85%</text>
+    <path class="async" d="M6 255V145.1q0 -6 6 -6h76q6 0 6 6V255Z"/>
+    <text class="bar-value" x="50" y="168.1">11.59</text>
+    <text class="async" x="50" y="290">79.40%</text>
+    <path class="arrow" d="M-50 97.4C-10 91.4 32 98.4 50 130.1m-10 -4 10 4 1 -11"/>
+    <rect class="paper" x="-41" y="57.4" width="82" height="30"/>
+    <text class="gain" y="80.4">1.28×</text>
+    <text class="bench" y="331">LIBERO-PRO</text>
+  </g>
+</svg>

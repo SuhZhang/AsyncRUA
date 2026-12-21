@@ -1,0 +1,13 @@
+{
+  "policy": {
+    "adapter": "asyncrua.adapters.fast_action:FastActionAdapter",
+    "source": "SPAR",
+    "checkpoint": "manyuan97/SPAR-9B-RL-LIBERO-Fast",
+    "revision": "687eef37396ac265732b496f26148beadee94365",
+    "weights_sha256": "c32cd0c48bedc1b59ffc67f556e1fe34144c8aa13d6066adee20011cd5782606"
+  },
+  "simulator": {
+    "adapter": "asyncrua.adapters.panda",
+    "source": "SPAR"
+  }
+}

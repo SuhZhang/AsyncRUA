@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+outputs/
+.venv/
+.DS_Store
+
+# Local model sources. Keep the fetch scripts in third_party/ under version control.
+/third_party/*/

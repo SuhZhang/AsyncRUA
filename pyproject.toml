@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "asyncrua"
+version = "0.1.0"
+description = "Keep Moving, Robot — closed-loop evaluation of native robot-use agents"
+requires-python = ">=3.10"
+dependencies = ["numpy"]
+
+[project.entry-points."vllm.general_plugins"]
+asyncrua = "asyncrua.vllm_plugin:register_command_correction"
+
+[tool.setuptools]
+packages = ["asyncrua", "asyncrua.adapters"]
+
+[tool.setuptools.package-data]
+asyncrua = ["defaults.json"]
