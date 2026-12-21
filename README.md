@@ -62,16 +62,16 @@ Speedup is the ratio of mean episode times (Baseline / AsyncRUA) before rounding
 
 The default setup requires Linux x86-64, an NVIDIA driver that supports CUDA 13, [uv](https://docs.astral.sh/uv/), [micromamba](https://mamba.readthedocs.io/en/latest/installation/micromamba-installation.html), Bash, curl and tar.
 
-From the repository root, run the LIBERO drawer task with AsyncRUA.
+From the repository root, run AsyncRUA on the LIBERO-Object basket task shown above.
 
 ```bash
 export WORK_DIR="$HOME/asyncrua-data"
 bash setup.sh model libero
 source "$WORK_DIR/envs/asyncrua/bin/activate"
-CUDA_VISIBLE_DEVICES=0 python demo.py --case drawer
+CUDA_VISIBLE_DEVICES=0 python demo.py --case basket
 ```
 
-The demo prints the outcome, episode time and turn count. It saves the video to `outputs/demo/drawer/AsyncRUA/drawer.mp4`.
+The demo prints the outcome, episode time and turn count. It saves the video to `outputs/demo/basket/AsyncRUA/basket.mp4`.
 
 Use `--method both` to run the baseline and AsyncRUA in sequence on one GPU.
 
@@ -85,10 +85,10 @@ python demo.py --case all --method both
 
 | Case | Instruction | Suite | Task | Trial |
 |:--|:--|:--|--:|--:|
-| `drawer` | Open the middle drawer of the cabinet | Goal | 0 | 32 |
-| `stove` | Turn on the stove | Goal | 7 | 6 |
 | `basket` | Put the cream cheese in the basket | Object | 1 | 22 |
 | `bowl` | Move the bowl from the cabinet to the plate | Spatial | 9 | 38 |
+| `drawer` | Open the middle drawer of the cabinet | Goal | 0 | 32 |
+| `stove` | Turn on the stove | Goal | 7 | 6 |
 
 Task and trial IDs are zero-based. The demo records the external camera at 20 fps. The [project page](https://suhzhang.github.io/AsyncRUA/) shows the original H100 runs at 60 fps. Trajectories can vary with inference latency.
 
