@@ -27,15 +27,14 @@
 
 **AsyncRUA** forecasts the next command as the arm executes the current one. The arm can start following the forecast while the robot-use agent (RUA) checks it against the latest images and robot state.
 
-In the bowl task below, the **synchronous baseline** waits for each new command before moving again. Both runs use the same frozen model.
+Both runs below start from the same state and use the same frozen model. The left panel dims whenever the **synchronous baseline** waits for the next command.
 
 <p align="center">
-  <a href="assets/bowl.mp4">
-    <img src="assets/bowl.webp" width="100%" alt="Move the bowl from the cabinet to the plate. The baseline finishes in 10.78 seconds on the left and AsyncRUA in 6.77 seconds on the right.">
+  <a href="assets/basket.mp4">
+    <img src="assets/basket.webp" width="100%" alt="Put the cream cheese in the basket. The baseline (left) finishes at 9.70 s and AsyncRUA (right) at 5.95 s. The timelines show model inference and robot execution for each run.">
   </a>
   <br>
-  <b>Move the bowl from the cabinet to the plate</b><br>
-  <sub>Baseline (left, 10.78 s) · AsyncRUA (right, 6.77 s) · <a href="assets/bowl.mp4">Full replay (60 fps)</a></sub>
+  <sub>LIBERO-Object · <a href="https://suhzhang.github.io/AsyncRUA/?task=basket">Interactive demo</a> · <a href="assets/basket.mp4">Full replay (60 fps)</a></sub>
 </p>
 
 ## Main results
@@ -77,8 +76,8 @@ The demo prints the outcome, episode time and turn count. It saves the video to 
 Use `--method both` to run the baseline and AsyncRUA in sequence on one GPU.
 
 ```bash
-# Bowl comparison shown above
-python demo.py --case bowl --method both
+# Basket comparison shown above
+python demo.py --case basket --method both
 
 # All four demos
 python demo.py --case all --method both
