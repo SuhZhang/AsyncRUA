@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="AsyncRUA forecasts the next command while the robot moves and corrects it using the next observation. We compare it with a synchronous baseline on three LIBERO benchmarks.">
+  <title>Keep Moving, Robot — AsyncRUA</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=11">
+  <script defer src="measurements.js?v=8"></script>
+  <script defer src="page.js?v=10"></script>
+</head>
+<body id="top">
+  <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
+    <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="file" viewBox="0 0 24 24"><path d="M6 2.5h8l5 5v14H5v-19zM14 3v5h5M8.5 12.5h7M8.5 16.5h5"/></symbol>
+    <symbol id="code" viewBox="0 0 24 24"><path d="M7 6.5 1.5 12 7 17.5M17 6.5l5.5 5.5-5.5 5.5M14 4l-4 16"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6.4 4.55q0-1.7 1.5-.85l12.5 7.45q1.45.85 0 1.7L7.9 20.3q-1.5.85-1.5-.85Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><rect x="5.5" y="4.5" width="4.5" height="15" rx="1" stroke="none" fill="currentColor"/><rect x="14" y="4.5" width="4.5" height="15" rx="1" stroke="none" fill="currentColor"/></symbol>
+    <symbol id="restart" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1.5 7M4 4v6h6"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V4h6m6 0h6v5m0 6v5h-6m-6 0H3v-5"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+  </svg>
+
+  <a href="#demos" class="skip">Skip to demonstrations</a>
+  <header class="masthead">
+    <div class="masthead-inner wrap">
+      <a class="brand" href="#top"><img src="assets/mark.svg" alt="" width="40" height="31">AsyncRUA</a>
+      <nav aria-label="Page navigation">
+        <button type="button" class="nav-toggle" aria-controls="section-links" aria-expanded="false">
+          <span>Menu</span><svg class="icon" aria-hidden="true"><use href="#down"/></svg>
+        </button>
+        <div class="section-links" id="section-links">
+          <a class="demo-link" href="#demos">Demos</a>
+          <a href="#method">Method</a>
+          <a href="#motion" class="motion-link">Motion</a>
+          <a href="#results">Results</a>
+          <a class="lab-link" href="https://sites.google.com/view/xml-nus" target="_blank" rel="noopener noreferrer">xML Lab @ NUS</a>
+        </div>
+        <div class="resources">
+          <a class="code-link" href="https://github.com/SuhZhang/AsyncRUA" target="_blank" rel="noopener noreferrer" aria-label="Open the code on GitHub in a new tab">
+            <svg class="icon"><use href="#code"/></svg> Code <svg class="icon out"><use href="#external"/></svg>
+          </a>
+          <a class="paper-link" href="assets/keep-moving-robot.pdf" target="_blank" rel="noopener" aria-label="Open the paper PDF in a new tab">
+            <svg class="icon"><use href="#file"/></svg> Paper <svg class="icon out"><use href="#external"/></svg>
+          </a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="identity wrap" aria-labelledby="title">
+      <h1 id="title">Keep Moving, Robot</h1>
+      <p class="tagline">AsyncRUA lets a robot keep moving while its vision&#8209;language model decodes the next command.</p>
+      <p class="authors">
+        <span>Shihua Zhang<sup>*</sup></span>
+        <span>Zhenxiong Tan<sup>*</sup></span>
+        <span>Shizun Wang</span>
+        <span>Qiuhong Shen</span>
+        <span>Xinchao Wang<sup aria-label="Corresponding author">†</sup></span>
+      </p>
+      <p class="affiliation"><a href="https://sites.google.com/view/xml-nus" target="_blank" rel="noopener noreferrer">xML Lab</a>, National University of Singapore
+        <span class="credit">* Equal contribution &nbsp;·&nbsp; † Corresponding author</span>
+      </p>
+    </section>
+
+    <section id="demos" class="band" aria-label="Selected LIBERO simulation replays" tabindex="-1">
+      <div class="showcase wrap">
+        <div id="theater">
+          <div class="player" id="player">
+            <div class="player-head">
+              <div class="task-title">
+                <span class="counter"><span class="media-type">Simulation</span><span id="counter">01 / 08</span></span>
+                <h2 id="task" aria-live="polite">Put the cream cheese in the basket</h2>
+              </div>
+              <div class="arrows">
+                <button id="prev" aria-label="Previous task" title="Previous task"><svg class="icon"><use href="#arrow"/></svg></button>
+                <button id="next" aria-label="Next task" title="Next task"><svg class="icon"><use href="#arrow"/></svg></button>
+              </div>
+            </div>
+            <div class="screens" id="screens">
+              <div class="screen sync">
+                <img class="poster" src="assets/replays/basket.jpg?v=live-object_1_22" width="536" height="334" alt="">
+                <video id="film" muted playsinline preload="auto" disablepictureinpicture aria-label="Side-by-side simulation of the synchronous baseline and AsyncRUA"></video>
+                <div class="inference-mask" hidden>Inference<span aria-hidden="true">…</span></div>
+                <div class="overlay">
+                  <span class="label"><i></i>Baseline</span>
+                  <span class="clock"><svg class="icon"><use href="#check"/></svg><span>0.00 s</span></span>
+                </div>
+              </div>
+              <div class="screen async">
+                <img class="poster" src="assets/replays/basket.jpg?v=live-object_1_22" width="536" height="334" alt="">
+                <canvas width="536" height="334" id="comparison" aria-label="AsyncRUA on the same simulation clock"></canvas>
+                <div class="overlay">
+                  <span class="label"><i></i>AsyncRUA</span>
+                  <span class="clock"><svg class="icon"><use href="#check"/></svg><span>0.00 s</span></span>
+                </div>
+              </div>
+            </div>
+            <div id="failure" hidden role="status">Replay unavailable. <a href="assets/replays/basket.mp4?v=live-object_1_22">Open the MP4</a></div>
+            <div class="controls">
+              <button type="button" class="play" id="playback" aria-label="Play" title="Play"><svg class="icon"><use href="#play"/></svg></button>
+              <button type="button" id="reset" aria-label="Replay from the start" title="Replay from the start"><svg class="icon"><use href="#restart"/></svg></button>
+              <div class="tracks" role="group" aria-label="Inference and execution on a shared simulation clock">
+                <div class="track sync" role="group" aria-label="Baseline">
+                  <b>Baseline</b><span></span>
+                  <div class="lane inference"><div>Inference</div><svg aria-hidden="true" preserveAspectRatio="none"></svg></div>
+                  <div class="lane execution"><div>Execution</div><div class="run"></div></div>
+                </div>
+                <div class="track async" role="group" aria-label="AsyncRUA">
+                  <b>AsyncRUA</b><span></span>
+                  <div class="lane inference"><div>Inference</div><svg aria-hidden="true" preserveAspectRatio="none"></svg></div>
+                  <div class="lane execution"><div>Execution</div><div class="run"></div></div>
+                </div>
+                <div class="ruler" aria-hidden="true"></div>
+                <div class="scrub">
+                  <span id="cursor"></span>
+                  <input type="range" id="seek" aria-label="Shared replay time" min="0" max="9700" step="10" value="0">
+                  <div class="inspect" hidden aria-hidden="true"></div>
+                </div>
+              </div>
+              <div class="mini-note">
+                <span id="trial">LIBERO-Object · Task 1 · Trial 22</span>
+                <span class="key"><i class="hatched"></i>Waiting for the model</span>
+                <button id="about-time" aria-expanded="false" aria-controls="timing-info">Timing details <svg class="icon"><use href="#down"/></svg></button>
+              </div>
+              <label class="rate" title="Playback speed">
+                <select aria-label="Playback speed" id="rate">
+                  <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option>
+                </select>
+                <svg class="icon"><use href="#down"/></svg>
+              </label>
+              <button type="button" id="enlarge" aria-label="Enlarge replay" title="Enlarge replay"><svg class="icon"><use href="#expand"/></svg></button>
+            </div>
+            <div id="timing-info" hidden>
+              <p><strong>Inference</strong> runs from request submission to the last token, including queueing, image encoding and prefill. Hover or drag to see the total and the time spent decoding.</p>
+              <p>The shaded screen marks the synchronous baseline waiting for inference. Both timelines highlight the current intervals, including overlapping inference and motion in AsyncRUA.</p>
+              <p><strong>Execution</strong> includes provisional motion and braking. Stripes mark control steps spent waiting for the model.</p>
+              <p><strong>Replay</strong> runs at 60 fps. We align each wait to the recorded 20 Hz control steps. The faster run holds its last frame.</p>
+            </div>
+          </div>
+        </div>
+        <div class="gallery" role="group" aria-label="Choose a replay">
+          <button aria-pressed="true" data-task="basket" data-version="live-object_1_22" data-alias="soup" data-title="Put the cream cheese in the basket" data-trial="Object · Task 1 · Trial 22"><img src="assets/replays/basket-thumb.jpg?v=live-object_1_22" alt="" width="536" height="334">Basket</button>
+          <button aria-pressed="false" data-task="bowl" data-version="live-spatial_9_38" data-title="Move the bowl from the cabinet to the plate" data-trial="Spatial · Task 9 · Trial 38"><img src="assets/replays/bowl-thumb.jpg?v=live-spatial_9_38" alt="" width="536" height="334">Cabinet</button>
+          <button aria-pressed="false" data-task="drawer" data-version="live-goal_0_32" data-alias="milk" data-title="Open the middle drawer of the cabinet" data-trial="Goal · Task 0 · Trial 32"><img src="assets/replays/drawer-thumb.jpg?v=live-goal_0_32" alt="" width="536" height="334">Drawer</button>
+          <button aria-pressed="false" data-task="stove" data-version="live-goal_7_6" data-title="Turn on the stove" data-trial="Goal · Task 7 · Trial 6"><img src="assets/replays/stove-thumb.jpg?v=live-goal_7_6" alt="" width="536" height="334">Stove</button>
+          <button aria-pressed="false" data-task="cheese" data-version="live-goal_6_48" data-title="Place the cream cheese in the bowl" data-trial="Goal · Task 6 · Trial 48"><img src="assets/replays/cheese-thumb.jpg?v=live-goal_6_48" alt="" width="536" height="334">Cheese</button>
+          <button aria-pressed="false" data-task="sauce" data-version="live-object_4_24" data-title="Put the ketchup bottle in the basket" data-trial="Object · Task 4 · Trial 24"><img src="assets/replays/sauce-thumb.jpg?v=live-object_4_24" alt="" width="536" height="334">Ketchup</button>
+          <button aria-pressed="false" data-task="dish" data-version="live-spatial_3_12" data-title="Move the bowl from the cookie box to the plate" data-trial="Spatial · Task 3 · Trial 12"><img src="assets/replays/dish-thumb.jpg?v=live-spatial_3_12" alt="" width="536" height="334">Plate</button>
+          <button aria-pressed="false" data-task="tomato" data-version="live-object_5_7" data-alias="bis" data-title="Put the can of tomato sauce in the basket" data-trial="Object · Task 5 · Trial 7"><img src="assets/replays/tomato-thumb.jpg?v=live-object_5_7" alt="" width="536" height="334">Sauce can</button>
+        </div>
+        <p class="caption demo-caption">Same initial state · Waiting time included</p>
+        <noscript><p>JavaScript enables the playback controls. <a href="assets/replays/basket.mp4?v=live-object_1_22">Watch the first comparison</a> or <a href="assets/keep-moving-robot.pdf">read the paper</a>.</p></noscript>
+      </div>
+    </section>
+    <dialog id="large" aria-label="Enlarged simulation replay"></dialog>
+
+    <article id="method" class="section wrap" tabindex="-1">
+      <div class="section-title">
+        <p class="eyebrow">Method</p>
+        <h2>Decoding during motion</h2>
+        <p class="lead">A robot-use agent issues one command at a time. AsyncRUA lets the same frozen vision-language model (VLM) plan the next motion while the arm is moving.</p>
+      </div>
+      <ol class="steps">
+        <li>
+          <div class="step-copy">
+            <h3>Speculative Forecasting</h3>
+            <p>The synchronous baseline waits until Move&nbsp;1 ends to plan Move&nbsp;2. AsyncRUA drafts the next command during Move&nbsp;1 using the latest images, the interaction history and the expected state at the target.</p>
+            <div class="poses">
+              <img loading="lazy" src="assets/figures/pose-0.png?v=object-0-15-1s" alt="AsyncRUA holding the soup can at the start of the measured carry.">
+              <svg class="icon"><use href="#arrow"/></svg>
+              <img loading="lazy" src="assets/figures/pose-1.png?v=object-0-15-1s" alt="AsyncRUA carrying the soup can toward the basket at 0.5 seconds.">
+              <svg class="icon"><use href="#arrow"/></svg>
+              <img loading="lazy" src="assets/figures/pose-3.png?v=object-0-15-1s" alt="AsyncRUA holding the soup can over the basket at 1.0 second.">
+            </div>
+          </div>
+          <figure class="schedule" aria-label="Two-motion schematic. The baseline waits for each update. With its forecast ready, AsyncRUA starts Move 2 while the model generates Update 2.">
+            <div class="timing sync">
+              <strong>Baseline</strong>
+              <div class="line"><b>VLM</b><span class="decoding">Update 1</span><span class="wait">Wait</span><span class="decoding">Update 2</span><span class="wait">Wait</span></div>
+              <div class="line"><b>Robot</b><span class="hatched">Idle</span><span class="motion">Move 1</span><span class="hatched">Idle</span><span class="motion">Move 2</span></div>
+            </div>
+            <div class="timing async">
+              <strong>AsyncRUA</strong>
+              <div class="line"><b>VLM</b><span class="decoding">Update 1</span><span class="predicted">Forecast 2</span><span class="wait">Wait</span><span class="decoding">Update 2</span><span class="predicted">Forecast 3</span></div>
+              <div class="line"><b>Robot</b><span class="hatched">Idle</span><span class="motion">Move 1</span><span class="motion">Move 2</span></div>
+            </div>
+          </figure>
+        </li>
+        <li>
+          <div class="step-copy">
+            <h3>Command Correction</h3>
+            <p>With the forecast ready, the robot starts Move&nbsp;2 while the VLM checks the draft against the new observation.</p>
+            <p>Here the VLM accepts ABC, rejects D and generates XZEFG. Matching EFG shifts the draft one token to the right. The VLM then rechecks HIJ under the new prefix ABCXZEFG.</p>
+            <p>Only a completed command field outside tolerance triggers a brake signal.</p>
+          </div>
+          <figure>
+            <svg class="method-diagram tokens" viewBox="0 -6 480 162" role="img" aria-labelledby="tokens-title tokens-desc">
+              <title id="tokens-title">Reusing the forecast as a draft</title>
+              <desc id="tokens-desc">Each letter represents one token. The model accepts ABC from the draft ABCDEFGHIJ. It rejects D and generates all five tokens XZEFG. Blue lines align the newly generated EFG with the draft one position to the left. Green arrows show HIJ verified again under the new prefix ABCXZEFG.</desc>
+              <defs>
+                <rect id="token" width="30" height="29" x="-15" y="-14.5" rx="5"/>
+                <g id="triplet"><use href="#token" x="-36"/><use href="#token"/><use href="#token" x="36"/></g>
+              </defs>
+              <g class="edit">
+                <text x="182" y="13" text-anchor="end">First mismatch</text>
+                <path d="M187 8H199V27"/>
+                <rect x="195" y="4" width="8" height="8" fill="#c61b52"/>
+              </g>
+              <g class="align">
+                <text x="271" y="13">Realignment</text>
+                <path d="M221 21H321"/>
+              </g>
+              <g class="token-row" transform="translate(0 46)">
+                <text class="row-name" x="2">Draft</text>
+                <use href="#triplet" x="127" class="kept"/>
+                <use href="#token" x="199" class="revised"/>
+                <use href="#triplet" x="271" class="aligned"/>
+                <use href="#triplet" x="379" class="checked"/>
+                <text x="91 127 163 199 235 271 307 343 379 415">ABCDEFGHIJ</text>
+              </g>
+              <g class="links">
+                <path d="M91 65v20m36-20v20m36-20v20"/>
+                <path d="M199 65v20" stroke="#ae4940"/>
+                <path d="M235 65l36 20m0-20l36 20m0-20l36 20" stroke="#7897bc"/>
+                <g class="verify">
+                  <path d="M343 65l36 20m-8 0h8l-4-7"/>
+                  <path d="M379 65l36 20m-8 0h8l-4-7"/>
+                  <path d="M415 65l36 20m-8 0h8l-4-7"/>
+                </g>
+              </g>
+              <g class="token-row" transform="translate(0 104)">
+                <text class="row-name" x="2">Update</text>
+                <use href="#triplet" x="127" class="kept"/>
+                <use href="#token" x="199" class="revised"/>
+                <use href="#token" x="235" class="revised"/>
+                <use href="#triplet" x="307" class="revised"/>
+                <use href="#triplet" x="415" class="checked"/>
+                <text x="91 127 163 199 235 271 307 343 379 415 451">ABCXZEFGHIJ</text>
+              </g>
+              <g class="token-key">
+                <g><path d="M77 127h100"/><text x="127" y="147">Accepted</text></g>
+                <g class="edit"><path d="M185 127h172"/><text x="271" y="147">Revised</text></g>
+                <g class="verify"><path d="M365 127h100"/><text x="415" y="147">Verified again</text></g>
+              </g>
+            </svg>
+          </figure>
+        </li>
+        <li>
+          <div class="step-copy">
+            <h3>Motion Blending</h3>
+            <p>When A&nbsp;→&nbsp;B and B&nbsp;→&nbsp;C nearly align, the controller can switch to C early if there is room to brake. The robot takes its next observation without stopping at B.</p>
+          </div>
+          <figure>
+            <svg class="method-diagram blend" viewBox="0 0 480 156" role="img" aria-labelledby="blend-title blend-desc">
+              <title id="blend-title">Switching targets before the arm reaches the waypoint</title>
+              <desc id="blend-desc">The arm moves from A toward B. It switches to target C at the orange dot and takes a new observation at the black dot while still moving. The dashed lines show the original segments through B.</desc>
+              <path class="guide" d="M115 111H299L437 32"/>
+              <path class="leader" d="M115 102V68M239 86V34"/>
+              <path class="path-current" d="M22 111H115"/>
+              <path class="path-next" d="M115 111C166 111 203 105 239 94L425 36"/>
+              <path class="arrowhead" d="M430 34l-15 -2 4 13z"/>
+              <circle class="point-a" cx="22" cy="111" r="6"/>
+              <circle class="point-b" cx="299" cy="111" r="6"/>
+              <circle class="point-c" cx="437" cy="32" r="6"/>
+              <circle class="switch" cx="115" cy="111" r="6"/>
+              <circle class="observation" cx="239" cy="94" r="5"/>
+              <text x="22" y="141" class="point-label">A</text>
+              <text x="299" y="141" class="point-label">B</text>
+              <text x="462" y="38" class="point-label">C</text>
+              <text x="115" y="58" class="verify">Switch to C</text>
+              <text x="239" y="23">New observation</text>
+            </svg>
+          </figure>
+        </li>
+      </ol>
+    </article>
+
+    <section id="motion" class="band section" aria-labelledby="motion-title" tabindex="-1">
+      <div class="wrap motion-grid">
+        <div class="motion-copy">
+          <p class="eyebrow">Motion analysis</p>
+          <h2 id="motion-title">Carrying a soup can</h2>
+          <p>In one second, the gripper advances 14.4&nbsp;cm toward the basket with the synchronous baseline and 25.7&nbsp;cm with AsyncRUA.</p>
+        </div>
+        <figure class="chart-block">
+          <div class="plot-title"><strong>End-effector speed <span class="unit">(m/s)</span></strong><span class="key"><i class="hatched"></i>Baseline waiting</span></div>
+          <div id="speed-plot" class="plot"></div>
+          <div class="legend">
+            <span class="sync"><i></i>Baseline <b id="sync-speed"></b></span>
+            <span class="async"><i></i>AsyncRUA <b id="async-speed"></b></span>
+          </div>
+          <figcaption class="caption">LIBERO-Object, task 0, trial 15. We sample every 2&nbsp;ms starting when the closed gripper crosses y&nbsp;=&nbsp;−8.5&nbsp;cm toward the basket (robot base frame).</figcaption>
+        </figure>
+        <div class="findings">
+          <div><h3>Continuity</h3><p>Across 42,814 LIBERO transitions, AsyncRUA began moving immediately in <strong>85.26%</strong>. In <strong>83.72%</strong>, it never had to wait for the model.</p></div>
+          <div><h3>Smoothness</h3><p>Under the synchronous baseline, the gripper slows almost to a stop before each shaded interval. With AsyncRUA, gripper speed stays above 0.24&nbsp;m/s for the full second.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="results" tabindex="-1">
+      <div class="section wrap">
+        <div class="section-title">
+          <p class="eyebrow">Results</p>
+          <h2>20,030 paired trials</h2>
+          <p class="lead">We ran both methods from the same initial states with SPAR-9B-RL-LIBERO-Fast on one H100 per engine. Each controller used the measured end-effector pose and gripper opening.</p>
+        </div>
+        <figure class="benchmark">
+          <div class="result-head" aria-hidden="true"><span>Benchmark</span><span>Mean episode time</span><span>Success rate</span><span>Speedup</span></div>
+          <div class="result-row">
+            <h3>LIBERO <small>2,000 pairs</small></h3>
+            <div class="paired">
+              <div class="sync"><span class="bar-tag"><i></i>Baseline</span><div class="bar"><span style="width:71.69%"></span></div><span>11.47 s</span><span class="success">99.45%</span></div>
+              <div class="async"><span class="bar-tag"><i></i>AsyncRUA</span><div class="bar"><span style="width:49.50%"></span></div><span>7.92 s</span><span class="success">99.30%</span></div>
+            </div>
+            <strong>1.45×</strong>
+          </div>
+          <div class="result-row">
+            <h3>LIBERO-Plus <small>10,030 pairs</small></h3>
+            <div class="paired">
+              <div class="sync"><span class="bar-tag"><i></i>Baseline</span><div class="bar"><span style="width:80.69%"></span></div><span>12.91 s</span><span class="success">90.15%</span></div>
+              <div class="async"><span class="bar-tag"><i></i>AsyncRUA</span><div class="bar"><span style="width:59.44%"></span></div><span>9.51 s</span><span class="success">90.50%</span></div>
+            </div>
+            <strong>1.36×</strong>
+          </div>
+          <div class="result-row">
+            <h3>LIBERO-PRO <small>8,000 pairs</small></h3>
+            <div class="paired">
+              <div class="sync"><span class="bar-tag"><i></i>Baseline</span><div class="bar"><span style="width:92.88%"></span></div><span>14.86 s</span><span class="success">77.85%</span></div>
+              <div class="async"><span class="bar-tag"><i></i>AsyncRUA</span><div class="bar"><span style="width:72.44%"></span></div><span>11.59 s</span><span class="success">79.40%</span></div>
+            </div>
+            <strong>1.28×</strong>
+          </div>
+          <figcaption class="caption">Mean times include failed episodes and all inference waits. We exclude rendering and communication. Speedups use unrounded means.</figcaption>
+        </figure>
+      </div>
+      <div id="deadlines" class="band section">
+        <div class="deadline wrap">
+          <div class="deadline-copy">
+            <h2>Success by deadline</h2>
+            <p id="deadline-summary">At 17&nbsp;s, AsyncRUA led by 283 trials. The lead was 279 on the 1,977 trials both methods solved.</p>
+            <p class="hint">Drag the marker or select a deadline.</p>
+            <div class="budgets" role="group" aria-label="Set time limit">
+              <button data-budget="10" aria-pressed="false">10 s</button>
+              <button data-budget="17" aria-pressed="true">17 s</button>
+              <button data-budget="18" aria-pressed="false">18 s</button>
+              <button data-budget="40" aria-pressed="false">40 s</button>
+            </div>
+          </div>
+          <figure class="chart-block deadline-chart">
+            <div class="benchmark-pager">
+              <button type="button" id="benchmark-prev" aria-label="Previous benchmark"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+              <div role="tablist" aria-label="Benchmark">
+                <button type="button" role="tab" id="tab-libero" data-benchmark="libero" aria-controls="deadline-panel" aria-selected="true">LIBERO</button>
+                <button type="button" role="tab" id="tab-plus" data-benchmark="libero_plus" aria-controls="deadline-panel" aria-selected="false" tabindex="-1">LIBERO-Plus</button>
+                <button type="button" role="tab" id="tab-pro" data-benchmark="libero_pro" aria-controls="deadline-panel" aria-selected="false" tabindex="-1">LIBERO-PRO</button>
+              </div>
+              <button type="button" id="benchmark-next" aria-label="Next benchmark"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></button>
+            </div>
+            <div id="deadline-panel" role="tabpanel" aria-labelledby="tab-libero">
+              <div class="plot-title">
+                <strong>Success rate <span id="trial-count">2,000 trials</span></strong>
+                <output id="budget" aria-label="Completions, AsyncRUA minus Baseline" title="AsyncRUA − Baseline">+283 trials</output>
+              </div>
+              <div id="success-plot" class="plot"></div>
+              <div class="legend totals">
+                <span class="sync"><i></i>Baseline <b id="sync-solved">1,686 (84.30%)</b></span>
+                <span class="async"><i></i>AsyncRUA <b id="async-solved">1,969 (98.45%)</b></span>
+              </div>
+            </div>
+          </figure>
+        </div>
+      </div>
+      <aside class="scope wrap"><h3>Limitations</h3><p>At high speed, a wrong forecast can cause unintended contact before the controller can brake or redirect the arm. A slow base model can leave the arm waiting for the next forecast.</p></aside>
+    </section>
+  </main>
+  <footer class="wrap">
+    <p><strong>Keep Moving, Robot</strong> <span>National University of Singapore</span></p>
+    <div><a href="assets/keep-moving-robot.pdf" target="_blank" rel="noopener">Read the paper <svg class="icon"><use href="#external"/></svg></a>
+    <a href="#top">Back to top <svg class="icon"><use href="#arrow"/></svg></a></div>
+  </footer>
+</body>
+</html>
