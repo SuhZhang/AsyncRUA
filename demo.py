@@ -17,7 +17,7 @@ CASES = {
 
 def main() -> None:
     parser = options(__doc__, demo=True)
-    parser.add_argument("--case", choices=[*CASES, "all"], default="drawer")
+    parser.add_argument("--case", choices=[*CASES, "all"], default="basket")
     args = parser.parse_args()
     if args.method == "both":
         # Let each vLLM process release the GPU before starting the next schedule.
