@@ -2,7 +2,7 @@
 
 <div align="center">
   <a href="https://github.com/SuhZhang/AsyncRUA"><img src="https://img.shields.io/badge/Code-AsyncRUA-000000?logo=github&amp;logoColor=white" alt="Code · AsyncRUA" height="20"></a>
-  <a href="https://suhzhang.github.io/AsyncRUA/assets/keep-moving-robot.pdf"><img src="https://img.shields.io/badge/Paper-PDF-B31B1B?logo=readthedocs&amp;logoColor=white" alt="Paper · PDF" height="20"></a>
+  <a href="https://arxiv.org/abs/2612.35234"><img src="https://img.shields.io/badge/Paper-arXiv-B31B1B?logo=arxiv&amp;logoColor=white" alt="Paper · arXiv" height="20"></a>
   <a href="https://suhzhang.github.io/AsyncRUA/"><img src="https://img.shields.io/badge/Project-Page-0A7EA4" alt="Project Page" height="20"></a>
 </div>
 
