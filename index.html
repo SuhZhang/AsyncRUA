@@ -7,9 +7,9 @@
   <meta name="description" content="AsyncRUA forecasts the next command while the robot moves and corrects it using the next observation. We compare it with a synchronous baseline on three LIBERO benchmarks.">
   <title>Keep Moving, Robot — AsyncRUA</title>
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=11">
+  <link rel="stylesheet" href="styles.css?v=12">
   <script defer src="measurements.js?v=8"></script>
-  <script defer src="page.js?v=10"></script>
+  <script defer src="page.js?v=11"></script>
 </head>
 <body id="top">
   <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
@@ -379,6 +379,21 @@
         </div>
       </div>
       <aside class="scope wrap"><h3>Limitations</h3><p>At high speed, a wrong forecast can cause unintended contact before the controller can brake or redirect the arm. A slow base model can leave the arm waiting for the next forecast.</p></aside>
+    </section>
+    <section id="citation" class="scope citation wrap" aria-labelledby="citation-title">
+      <h2 id="citation-title">Citation</h2>
+      <div>
+        <pre><code id="bibtex-entry">@article{zhang2026asyncrua,
+  title   = {Keep Moving, Robot},
+  author  = {Zhang, Shihua and Tan, Zhenxiong and Wang, Shizun and Shen, Qiuhong and Wang, Xinchao},
+  journal = {arXiv preprint arXiv:2612.35234},
+  year    = {2026}
+}</code></pre>
+        <div class="citation-actions" hidden>
+          <button type="button">Copy BibTeX</button>
+          <p role="status"></p>
+        </div>
+      </div>
     </section>
   </main>
   <footer class="wrap">

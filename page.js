@@ -588,3 +588,23 @@ function setupDeadlines() {
   });
 }
 setupDeadlines();
+
+function setupCitation() {
+  const entry = $('#bibtex-entry');
+  const actions = $('.citation-actions');
+  actions.hidden = false;
+  actions.querySelector('button').addEventListener('click', async () => {
+    let copied;
+    try {
+      await navigator.clipboard.writeText(entry.textContent);
+      copied = true;
+    } catch {
+      const selection = getSelection();
+      selection.selectAllChildren(entry);
+      try { copied = document.execCommand('copy'); } catch { copied = false; }
+      if (copied) selection.removeAllRanges();
+    }
+    actions.querySelector('[role=status]').textContent = copied ? 'Copied.' : 'Selected. Use your device’s Copy command.';
+  });
+}
+setupCitation();
