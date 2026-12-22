@@ -287,6 +287,19 @@ The synchronous baseline always passes an empty draft to `correct_command`. Asyn
 {"arm": {"x": 3.0, "y": 0.0, "z": -1.5, "roll": 0.0, "pitch": 0.0, "yaw": 0.02}, "gripper": {"width": 0.0}}
 ```
 
+## Citation
+
+If you find AsyncRUA useful for your research, please cite:
+
+```bibtex
+@article{zhang2026asyncrua,
+  title   = {Keep Moving, Robot},
+  author  = {Zhang, Shihua and Tan, Zhenxiong and Wang, Shizun and Shen, Qiuhong and Wang, Xinchao},
+  journal = {arXiv preprint arXiv:2612.35234},
+  year    = {2026}
+}
+```
+
 ## Acknowledgments
 
 We thank the authors of [SPAR](https://github.com/manyuan97/spar), [vLLM](https://github.com/vllm-project/vllm), [LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO), [LIBERO-Plus](https://github.com/sylvestf/LIBERO-plus) and [LIBERO-PRO](https://github.com/Zxy-MLlab/LIBERO-PRO).
